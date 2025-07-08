@@ -1,25 +1,29 @@
-"""dprint 脚本主模块：打印欢迎信息。"""
+"""dprint 脚本主模块:PDF转图片并合并工具"""
 
 import os
 import math
+import argparse
+import sys
 from PIL import Image
 from pdf2image import convert_from_path
 
 
 def merge_pdf2image(input_files: list[str], output_dir: str, layout=(4, 2), dpi=200):
     """
-    合并多个PDF文件，每页A4显示1个PDF页面，缩小50%，靠左上角
+    合并多个PDF文件,每页A4显示1个PDF页面,缩小50%,靠左上角
     """
     # 创建输出目录
     os.makedirs(output_dir, exist_ok=True)
 
     images_all = []
     for input_file in input_files:
+        print(f"正在处理: {input_file}")
         images = convert_from_path(input_file, dpi=dpi)
         images_all.extend(images)
 
     # 总数
     total_images = len(images_all)
+    print(f"总共 {total_images} 页")
 
     # 计算每个合并图片包含的页数
     rows, cols = layout
@@ -60,21 +64,72 @@ def merge_pdf2image(input_files: list[str], output_dir: str, layout=(4, 2), dpi=
         output_path = os.path.join(output_dir, f"merged_{i+1}.png")
         merged_image.save(output_path)
         print(f"已保存: {output_path}")
-    print(f"转换完成，共生成 {num_merged_images} 张合并图片。")
+    print(f"转换完成,共生成 {num_merged_images} 张合并图片。")
 
 
 def main():
-    """打印欢迎信息。"""
-    input_folder = "/Users/wangjian/Desktop/huochepiao"  # 包含要合并的PDF文件的文件夹
-    output_dir = "output"
+    """主函数"""
+    parser = argparse.ArgumentParser(
+        description="PDF转图片并合并工具",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+使用示例:
+  python main.py -i /path/to/pdfs -o output
+  python main.py -i /path/to/pdfs -o output --layout 2 4 --dpi 300
+  python main.py -i /path/to/pdfs -o output --rows 3 --cols 2
+        """,
+    )
+
+    parser.add_argument(
+        "-i", "--input", required=True, help="输入文件夹路径,包含PDF文件"
+    )
+
+    parser.add_argument("-o", "--output", required=True, help="输出文件夹路径")
+
+    parser.add_argument(
+        "--layout",
+        nargs=2,
+        type=int,
+        default=[4, 2],
+        metavar=("ROWS", "COLS"),
+        help="布局设置：行数 列数 (默认: 4 2)",
+    )
+
+    parser.add_argument("--rows", type=int, help="行数 (与 --cols 一起使用)")
+
+    parser.add_argument("--cols", type=int, help="列数 (与 --rows 一起使用)")
+
+    parser.add_argument("--dpi", type=int, default=200, help="DPI设置 (默认: 200)")
+
+    args = parser.parse_args()
+
+    # 检查输入路径
+    if not os.path.exists(args.input):
+        print(f"错误: 输入路径不存在: {args.input}")
+        sys.exit(1)
+
+    # 获取布局设置
+    if args.rows and args.cols:
+        layout = (args.rows, args.cols)
+    else:
+        layout = tuple(args.layout)
 
     # 获取输入文件夹中的所有PDF文件
-    input_files = [
-        os.path.join(input_folder, f)
-        for f in os.listdir(input_folder)
-        if f.lower().endswith(".pdf")
-    ]
-    merge_pdf2image(input_files, output_dir)
+    input_files = []
+    for f in os.listdir(args.input):
+        if f.lower().endswith(".pdf"):
+            input_files.append(os.path.join(args.input, f))
+
+    if not input_files:
+        print(f"错误: 在 {args.input} 中没有找到PDF文件")
+        sys.exit(1)
+
+    print(f"找到 {len(input_files)} 个PDF文件")
+    print(f"布局设置: {layout[0]}行 x {layout[1]}列")
+    print(f"DPI设置: {args.dpi}")
+
+    # 执行转换
+    merge_pdf2image(input_files, args.output, layout, args.dpi)
 
 
 if __name__ == "__main__":
