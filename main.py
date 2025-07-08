@@ -8,7 +8,9 @@ from PIL import Image
 from pdf2image import convert_from_path
 
 
-def merge_pdf2image(input_files: list[str], output_dir: str, layout=(4, 2), dpi=200):
+def merge_pdf2image(
+    input_files: list[str], output_dir: str, layout=(4, 2), dpi=200, didi=False
+):
     """
     合并多个PDF文件,每页A4显示1个PDF页面,缩小50%,靠左上角
     """
@@ -20,6 +22,11 @@ def merge_pdf2image(input_files: list[str], output_dir: str, layout=(4, 2), dpi=
         print(f"正在处理: {input_file}")
         images = convert_from_path(input_file, dpi=dpi)
         images_all.extend(images)
+
+    if didi:
+        images_all = [
+            im.crop((0, 0, im.width, im.height // 2 - 40)) for im in images_all
+        ]
 
     # 总数
     total_images = len(images_all)
@@ -77,6 +84,7 @@ def main():
   python main.py -i /path/to/pdfs -o output
   python main.py -i /path/to/pdfs -o output --layout 2 4 --dpi 300
   python main.py -i /path/to/pdfs -o output --rows 3 --cols 2
+  python main.py -i /path/to/pdfs -o output --didi
         """,
     )
 
@@ -100,6 +108,10 @@ def main():
     parser.add_argument("--cols", type=int, help="列数 (与 --rows 一起使用)")
 
     parser.add_argument("--dpi", type=int, default=200, help="DPI设置 (默认: 200)")
+
+    parser.add_argument(
+        "--didi", type=bool, default=False, help="是否裁剪下半部分(滴滴的发票有问题)"
+    )
 
     args = parser.parse_args()
 
@@ -129,7 +141,7 @@ def main():
     print(f"DPI设置: {args.dpi}")
 
     # 执行转换
-    merge_pdf2image(input_files, args.output, layout, args.dpi)
+    merge_pdf2image(input_files, args.output, layout, args.dpi, args.didi)
 
 
 if __name__ == "__main__":
