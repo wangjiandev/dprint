@@ -43,7 +43,7 @@ def merge_pdf2image(
     single_page_width, single_page_height = images_all[0].size
 
     # 添加间距
-    spacing = 20  # 间距像素
+    spacing = 160  # 间距像素
 
     # 计算合并后图片的尺寸（包含间距）
     merged_width = single_page_width * cols + spacing * (cols - 1)

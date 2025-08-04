@@ -1,40 +1,9 @@
-[build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "dprint"
-version = "1.0.0"
-description = "PDF转图片并合并工具"
+version = "0.1.0"
+description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "MIT" }
-authors = [{ name = "Wang Jian", email = "wangjian0504@gmail.com" }]
-keywords = ["pdf", "image", "merge", "convert"]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
+requires-python = ">=3.9"
+dependencies = [
+    "pdf2image>=1.17.0",
 ]
-dependencies = ["Pillow>=9.0.0", "pdf2image>=3.0.0"]
-
-[project.scripts]
-dprint = "main:main"
-
-[project.urls]
-Homepage = "https://github.com/yourusername/dprint"
-Repository = "https://github.com/yourusername/dprint"
-Issues = "https://github.com/yourusername/dprint/issues"
-
-[tool.setuptools.packages.find]
-where = ["."]
-
-[tool.setuptools.package-data]
-"*" = ["*.txt", "*.md"]
